@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Info - Phone Emoji Input</title>
+  
+  <!-- Google Fonts matching your Design System Template -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=League+Spartan:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================
+       EXACT DESIGN SYSTEM TOKENS
+       ========================================= */
+    :root {
+      /* Color Palette - 5 Core Colors */
+      --color-primary: #373F51;
+      --color-secondary: #5eadbe;
+      --color-accent: #dd573c;
+      --color-neutral: #34495e;
+      --color-highlight: #f1c40f;
+
+      /* Derived Colors for Flexibility */
+      --color-background: color-mix(in srgb, var(--color-neutral) 10%, white);
+      --color-text-dark: var(--color-neutral);
+      --color-text-light: white;
+      --color-surface: #ffffff;
+
+      /* Typography */
+      --font-primary: 'Abril Fatface', serif;
+      --font-secondary: 'League Spartan', sans-serif;
+
+      /* Spacing System */
+      --spacing-xs: 0.25rem;
+      --spacing-sm: 0.5rem;
+      --spacing-md: 1rem;
+      --spacing-lg: 1.5rem;
+      --spacing-xl: 2rem;
+
+      /* Border Radius */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-pill: 999px;
+
+      /* Shadows */
+      --shadow-sm: 0 2px 6px rgba(55, 63, 81, 0.08);
+      --shadow-md: 0 6px 16px rgba(55, 63, 81, 0.12);
+    }
+
+    /* =========================================
+       RESET & BASE STYLES
+       ========================================= */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-secondary);
+      line-height: 1.6;
+      background-color: var(--color-background);
+      color: var(--color-text-dark);
+      min-height: 100vh;
+      padding: var(--spacing-xl) var(--spacing-md);
+    }
+
+    /* =========================================
+       CONTAINER (1200px Desktop Target)
+       ========================================= */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--spacing-lg);
+    }
+
+    /* =========================================
+       TYPOGRAPHY & HEADER
+       ========================================= */
+    .header-section {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--spacing-xs);
+    }
+
+    .title-box {
+      border: 3px solid var(--color-primary);
+      background-color: var(--color-surface);
+      padding: var(--spacing-sm) var(--spacing-xl);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+    }
+
+    h1 {
+      font-family: var(--font-primary);
+      font-size: 3rem;
+      font-weight: 400;
+      color: var(--color-primary);
+      line-height: 1.15;
+      letter-spacing: 1px;
+    }
+
+    h2 {
+      font-family: var(--font-secondary);
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--color-secondary);
+      line-height: 1.2;
+    }
+
+    h3 {
+      font-family: var(--font-secondary);
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: var(--color-accent);
+    }
+
+    .body-text {
+      font-family: var(--font-secondary);
+      font-size: 1rem;
+      margin-top: var(--spacing-xs);
+    }
+
+    .small-text {
+      font-family: var(--font-secondary);
+      font-size: 0.75rem;
+      color: color-mix(in srgb, var(--color-text-dark) 70%, transparent);
+    }
+
+    /* =========================================
+       10-DIGIT PHONE NUMBER SLOTS (3 - 3 - 4)
+       ========================================= */
+    .phone-slots-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: var(--spacing-sm);
+      width: 100%;
+      margin: var(--spacing-sm) 0;
+    }
+
+    .slot-group {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    .digit-slot {
+      width: 78px;
+      height: 90px;
+      background-color: var(--color-surface);
+      border: 2px solid var(--color-neutral);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: var(--shadow-sm);
+      user-select: none;
+    }
+
+    .digit-slot:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-secondary);
+    }
+
+    /* Active/Expanded Slot State */
+    .digit-slot.active {
+      border: 3px solid var(--color-accent);
+      background-color: color-mix(in srgb, var(--color-accent) 6%, white);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 20%, transparent);
+      transform: translateY(-3px);
+      overflow: visible;
+    }
+
+    .digit-slot.active::after {
+      content: "ACTIVE";
+      position: absolute;
+      bottom: -10px;
+      background-color: var(--color-accent);
+      color: var(--color-text-light);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.5px;
+    }
+
+    /* Filled State (add .filled via JS once user submits a digit) */
+    .digit-slot.filled {
+      border-color: var(--color-secondary);
+      background-color: color-mix(in srgb, var(--color-secondary) 10%, white);
+    }
+
+    .slot-content {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--color-accent);
+      line-height: 1;
+    }
+
+    .slot-mini-emoji {
+      position: absolute;
+      font-size: 0.55rem;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .slot-index {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: color-mix(in srgb, var(--color-text-dark) 70%, transparent);
+      z-index: 2;
+    }
+
+    .slot-dash {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      padding: 0 var(--spacing-xs);
+    }
+
+    /* =========================================
+       DRAWING CANVAS WORKSPACE
+       ========================================= */
+    .workspace-section {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--spacing-md);
+    }
+
+    .canvas-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 var(--spacing-xs);
+    }
+
+    .recognized-badge {
+      background-color: var(--color-highlight);
+      color: var(--color-text-dark);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: var(--spacing-xs) var(--spacing-md);
+      border-radius: var(--radius-pill);
+    }
+
+    .drawing-canvas {
+      width: 100%;
+      height: 440px;
+      background-color: var(--color-surface);
+      border: 3px solid var(--color-primary);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+      background-image: radial-gradient(color-mix(in srgb, var(--color-neutral) 20%, transparent) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+    }
+
+    .emoji-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .emoji-stamp {
+      position: absolute;
+      font-size: 2.2rem;
+      user-select: none;
+      cursor: grab;
+      line-height: 1;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.15));
+      touch-action: none;
+    }
+
+    .emoji-stamp:active {
+      cursor: grabbing;
+      transform: scale(1.08);
+    }
+
+    /* =========================================
+       INTERACTIVE BUTTONS (Matching .button rules)
+       ========================================= */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-secondary);
+      font-weight: 600;
+      padding: var(--spacing-sm) var(--spacing-md);
+      background-color: var(--color-primary);
+      color: var(--color-text-light);
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      transition: background-color 0.3s ease, transform 0.2s, border-color 0.3s ease;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .button:hover {
+      background-color: color-mix(in srgb, var(--color-primary) 80%, black);
+      border-color: var(--color-secondary);
+      transform: scale(1.05);
+    }
+
+    .button:active {
+      transform: scale(0.95);
+      background-color: var(--color-secondary);
+    }
+
+    .canvas-controls {
+      position: absolute;
+      bottom: var(--spacing-md);
+      left: var(--spacing-md);
+      right: var(--spacing-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .generate-box {
+      pointer-events: auto;
+      margin: 0 auto;
+      transform: translateX(38px);
+    }
+
+    .btn-generate {
+      flex-direction: column;
+      gap: var(--spacing-xs);
+      padding: var(--spacing-md) var(--spacing-lg);
+      font-size: 1.15rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-generate .emoji-icon {
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .btn-clear {
+      pointer-events: auto;
+      background-color: var(--color-surface);
+      color: var(--color-accent);
+      border: 2px solid var(--color-accent);
+      padding: var(--spacing-md) var(--spacing-lg);
+      font-size: 1.05rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-clear:hover {
+      background-color: var(--color-accent);
+      color: var(--color-text-light);
+      border-color: var(--color-accent);
+    }
+
+    .btn-submit-digit {
+      background-color: var(--color-secondary);
+      color: var(--color-primary);
+      font-size: 1.5rem;
+      font-weight: 700;
+      padding: var(--spacing-md) var(--spacing-xl);
+      border: 3px solid var(--color-primary);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-md);
+      gap: var(--spacing-sm);
+    }
+
+    .btn-submit-digit:hover {
+      background-color: var(--color-highlight);
+      border-color: var(--color-primary);
+    }
+
+    .btn-submit-digit:active {
+      background-color: var(--color-accent);
+      color: var(--color-text-light);
+    }
+
+    .detected-num {
+      color: var(--color-accent);
+    }
+
+    .btn-submit-digit:active .detected-num {
+      color: var(--color-text-light);
+    }
+
+    /* =========================================
+       RESPONSIVE BREAKPOINT (400px Mobile Target)
+       ========================================= */
+    @media (max-width: 650px) {
+      body {
+        padding: var(--spacing-md) var(--spacing-sm);
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+
+      h2 {
+        font-size: 1.5rem;
+      }
+
+      h3 {
+        font-size: 1.25rem;
+      }
+
+      .title-box {
+        padding: var(--spacing-sm) var(--spacing-md);
+      }
+
+      .phone-slots-wrapper {
+        flex-direction: column;
+        gap: var(--spacing-md);
+      }
+
+      .slot-dash {
+        display: none;
+      }
+
+      .digit-slot {
+        width: 64px;
+        height: 76px;
+      }
+
+      .canvas-header {
+        flex-direction: column;
+        gap: var(--spacing-xs);
+        text-align: center;
+      }
+
+      .drawing-canvas {
+        height: 360px;
+      }
+
+      .canvas-controls {
+        bottom: var(--spacing-sm);
+        left: var(--spacing-sm);
+        right: var(--spacing-sm);
+        gap: var(--spacing-sm);
+      }
+
+      .generate-box {
+        margin: 0;
+        transform: none;
+        flex: 1;
+      }
+
+      .btn-generate {
+        width: 100%;
+        padding: var(--spacing-sm) var(--spacing-md);
+        font-size: 1rem;
+      }
+
+      .btn-generate .emoji-icon {
+        font-size: 1.5rem;
+      }
+
+      .btn-clear {
+        padding: var(--spacing-md);
+        font-size: 0.95rem;
+      }
+
+      .btn-submit-digit {
+        width: 100%;
+        font-size: 1.25rem;
+        padding: var(--spacing-md);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    
+    <!-- Header -->
+    <header class="header-section">
+      <div class="title-box">
+        <h1>CONTACT INFO</h1>
+      </div>
+      <p class="body-text">Insert phone number below</p>
+      <p class="small-text">Click a slot, spawn ☎️ emojis to draw the digit, and submit.</p>
+    </header>
+
+    <!-- 10 Empty Phone Number Slots (3-3-4 format) -->
+    <section class="phone-slots-wrapper" aria-label="10-digit phone number slots">
+      
+      <!-- Area Code (Slots 1-3) -->
+      <div class="slot-group">
+        <div class="digit-slot active" data-slot="0" tabindex="0" role="button" aria-label="Digit 1 (Active)">
+          <span class="slot-index">1</span>
+          <div class="slot-content"></div>
+        </div>
+        <div class="digit-slot" data-slot="1" tabindex="0" role="button" aria-label="Digit 2">
+          <span class="slot-index">2</span>
+          <div class="slot-content"></div>
+        </div>
+        <div class="digit-slot" data-slot="2" tabindex="0" role="button" aria-label="Digit 3">
+          <span class="slot-index">3</span>
+          <div class="slot-content"></div>
+        </div>
+      </div>
+
+      <span class="slot-dash" aria-hidden="true">-</span>
+
+      <!-- Prefix (Slots 4-6) -->
+      <div class="slot-group">
+        <div class="digit-slot" data-slot="3" tabindex="0" role="button" aria-label="Digit 4">
+          <span class="slot-index">4</span>
+          <div class="slot-content"></div>
+        </div>
+        <div class="digit-slot" data-slot="4" tabindex="0" role="button" aria-label="Digit 5">
+          <span class="slot-index">5</span>
+          <div class="slot-content"></div>
+        </div>
+        <div class="digit-slot" data-slot="5" tabindex="0" role="button" aria-label="Digit 6">
+          <span class="slot-index">6</span>
+          <div class="slot-content"></div>
+        </div>
+      </div>
+
+      <span class="slot-dash" aria-hidden="true">-</span>
+
+      <!-- Line Number (Slots 7-10) -->
+      <div class="slot-group">
+        <div class="digit-slot" data-slot="6" tabindex="0" role="button" aria-label="Digit 7">
+          <span class="slot-index">7</span>
+          <div class="slot-content"></div>
+        </div>
+        <div class="digit-slot" data-slot="7" tabindex="0" role="button" aria-label="Digit 8">
+          <span class="slot-index">8</span>
+          <div class="slot-content"></div>
+        </div>
+        <div class="digit-slot" data-slot="8" tabindex="0" role="button" aria-label="Digit 9">
+          <span class="slot-index">9</span>
+          <div class="slot-content"></div>
+        </div>
+        <div class="digit-slot" data-slot="9" tabindex="0" role="button" aria-label="Digit 10">
+          <span class="slot-index">10</span>
+          <div class="slot-content"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Main Interactive Drawing Workspace -->
+    <section class="workspace-section" aria-label="Emoji drawing canvas">
+      
+      <div class="canvas-header">
+        <h2>Drawing Slot #<span id="active-slot-label">1</span></h2>
+        <div class="recognized-badge">Detected Shape: <span id="detected-shape">—</span></div>
+      </div>
+
+      <!-- Blank Canvas Area where JS will spawn and drag emojis -->
+      <div class="drawing-canvas" id="emoji-canvas">
+        
+        <!-- Your JS appends .emoji-stamp elements inside #emoji-layer -->
+        <div class="emoji-layer" id="emoji-layer"></div>
+
+        <!-- Controls inside bottom of canvas -->
+        <div class="canvas-controls">
+          <div class="generate-box">
+            <button type="button" class="button btn-generate" id="generate-btn">
+              <span class="emoji-icon">☎️</span>
+              <span>GENERATE ☎️</span>
+            </button>
+          </div>
+
+          <button type="button" class="button btn-clear" id="clear-btn">Clear</button>
+        </div>
+
+      </div>
+
+      <!-- Submit Button below canvas -->
+      <button type="button" class="button btn-submit-digit" id="submit-digit-btn">
+        Submit <span class="detected-num" id="submit-num-label">#?</span>
+      </button>
+
+    </section>
+
+  </main>
+
+</body>
+</html>
