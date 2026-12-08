@@ -18,25 +18,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const submittedNotice = document.getElementById('submitted-notice');
 
   const MIN_EMOJI_COUNT = {
-    '0': 4,
-    '1': 4,
-    '2': 4,
-    '3': 5,
-    '4': 5,
-    '5': 5,
-    '6': 5,
-    '7': 5,
-    '8': 6,
-    '9': 5
+    '0': 4, '1': 4, '2': 5, '3': 5, '4': 5, '5': 5, '6': 5, '7': 5, '8': 7, '9': 5
   };
 
   const DIGIT_MODELS = {
     '0': [[0.5, 0.04], [0.2, 0.14], [0.8, 0.14], [0.06, 0.5], [0.94, 0.5], [0.2, 0.86], [0.8, 0.86], [0.5, 0.96]],
-    '2': [[0.2, 0.08], [0.5, 0.06], [0.82, 0.14], [0.74, 0.38], [0.5, 0.54], [0.26, 0.72], [0.16, 0.92], [0.52, 0.95], [0.85, 0.95]],
-    '3': [[0.2, 0.08], [0.5, 0.06], [0.82, 0.15], [0.6, 0.45], [0.48, 0.5], [0.82, 0.58], [0.82, 0.84], [0.5, 0.95], [0.2, 0.9]],
-    '4': [[0.16, 0.12], [0.14, 0.34], [0.14, 0.54], [0.48, 0.54], [0.84, 0.54], [0.78, 0.1], [0.78, 0.78], [0.78, 0.96]],
-    '5': [[0.8, 0.06], [0.5, 0.06], [0.2, 0.08], [0.16, 0.32], [0.18, 0.48], [0.5, 0.49], [0.8, 0.58], [0.8, 0.85], [0.5, 0.95], [0.18, 0.9]],
-    '6': [[0.76, 0.07], [0.46, 0.12], [0.2, 0.34], [0.12, 0.62], [0.22, 0.9], [0.54, 0.96], [0.85, 0.86], [0.84, 0.62], [0.52, 0.5], [0.2, 0.54]],
+    '2': [[0.2, 0.1], [0.5, 0.08], [0.82, 0.16], [0.72, 0.4], [0.5, 0.55], [0.26, 0.75], [0.2, 0.92], [0.55, 0.94], [0.85, 0.94]],
+    '3': [[0.22, 0.1], [0.54, 0.08], [0.84, 0.16], [0.56, 0.48], [0.84, 0.58], [0.82, 0.84], [0.52, 0.95], [0.24, 0.9]],
+    '4': [[0.18, 0.14], [0.16, 0.48], [0.5, 0.5], [0.82, 0.5], [0.78, 0.12], [0.78, 0.82], [0.78, 0.96]],
+    '5': [[0.8, 0.08], [0.48, 0.08], [0.18, 0.12], [0.18, 0.46], [0.5, 0.48], [0.82, 0.6], [0.8, 0.86], [0.48, 0.95], [0.18, 0.9]],
+    '6': [[0.75, 0.08], [0.45, 0.16], [0.2, 0.4], [0.16, 0.72], [0.35, 0.94], [0.7, 0.94], [0.84, 0.74], [0.55, 0.52], [0.22, 0.56]],
     '7': [[0.15, 0.06], [0.5, 0.06], [0.86, 0.06], [0.74, 0.36], [0.58, 0.66], [0.42, 0.95]],
     '8': [[0.5, 0.05], [0.22, 0.16], [0.78, 0.16], [0.28, 0.38], [0.72, 0.38], [0.5, 0.5], [0.22, 0.66], [0.78, 0.66], [0.18, 0.84], [0.82, 0.84], [0.5, 0.96]],
     '9': [[0.5, 0.05], [0.2, 0.14], [0.8, 0.14], [0.18, 0.36], [0.5, 0.48], [0.84, 0.36], [0.84, 0.68], [0.68, 0.92], [0.36, 0.95]]
@@ -144,7 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function scheduleShapeCheck() {
     clearTimeout(shapeTimer);
-    shapeTimer = setTimeout(checkShape, 180);
+    shapeTimer = setTimeout(checkShape, 340);
   }
 
   document.addEventListener('pointermove', (event) => {
@@ -232,75 +223,68 @@ document.addEventListener('DOMContentLoaded', () => {
       if (Math.max(...pts.map((p) => Math.abs(p.x - meanX))) <= Math.max(44, h * 0.16)) return setDetected('1');
     }
 
-    const norm = pts.map((p) => [
-      w > 14 ? (p.x - minX) / w : 0.5,
-      (p.y - minY) / h
-    ]);
-
-    const hasTop = norm.some(([, y]) => y <= 0.3);
+    const norm = pts.map((p) => [w > 14 ? (p.x - minX) / w : 0.5, (p.y - minY) / h]);
+    const hasTop = norm.some(([, y]) => y <= 0.34);
     const hasMid = norm.some(([, y]) => y > 0.28 && y < 0.72);
-    const hasBot = norm.some(([, y]) => y >= 0.7);
-    const hasLeft = norm.some(([x]) => x <= 0.38);
-    const hasRight = norm.some(([x]) => x >= 0.62);
-
-    const topLeft = norm.some(([x, y]) => x <= 0.48 && y <= 0.45);
-    const topRight = norm.some(([x, y]) => x >= 0.52 && y <= 0.45);
-    const botLeft = norm.some(([x, y]) => x <= 0.48 && y >= 0.55);
-    const botRight = norm.some(([x, y]) => x >= 0.52 && y >= 0.55);
+    const hasBot = norm.some(([, y]) => y >= 0.66);
+    const hasLeft = norm.some(([x]) => x <= 0.42);
+    const hasRight = norm.some(([x]) => x >= 0.58);
+    const topLeft = norm.some(([x, y]) => x <= 0.5 && y <= 0.48);
+    const topRight = norm.some(([x, y]) => x >= 0.5 && y <= 0.48);
+    const botLeft = norm.some(([x, y]) => x <= 0.5 && y >= 0.52);
+    const botRight = norm.some(([x, y]) => x >= 0.5 && y >= 0.52);
     const waistPts = norm.filter(([x, y]) => x > 0.26 && x < 0.74 && y > 0.34 && y < 0.66).length;
 
     let bestDigit = null, bestPenalty = Infinity;
-
     for (const [digit, model] of Object.entries(DIGIT_MODELS)) {
       if (stampCount < (MIN_EMOJI_COUNT[digit] ?? 4)) continue;
-
       const d1 = avgNearestDist(norm, model);
       const d2 = avgNearestDist(model, norm);
-      let penalty = d1 * 0.5 + d2 * 0.4;
+      let penalty = d1 * 0.72 + d2 * 0.2;
 
       if (digit === '0') {
-        if (!hasTop || !hasBot || !hasLeft || !hasRight) penalty += 0.28;
-        if (waistPts >= 1) penalty += 0.22;
-        if (!topRight && !botLeft) penalty += 0.14;
+        if (!hasTop || !hasBot || !hasLeft || !hasRight) penalty += 0.34;
+        if (waistPts >= 1) penalty += 0.26;
+        if (!topRight && !botLeft) penalty += 0.16;
       } else if (digit === '2') {
         if (!hasTop || !hasBot) penalty += 0.14;
         if (!topRight && !hasMid) penalty += 0.12;
-        if (!botLeft && !hasBot) penalty += 0.12;
-        if (botRight && !botLeft && !hasMid) penalty += 0.1;
+        if (!botLeft) penalty += 0.16;
       } else if (digit === '3') {
         if (!hasTop || !hasBot) penalty += 0.14;
-        if (!hasRight && !hasMid) penalty += 0.12;
-        if (botLeft && !topLeft && !hasMid) penalty += 0.1;
+        if (!hasRight) penalty += 0.14;
+        if (topRight && botRight && hasMid) penalty -= 0.08;
+        if (botLeft && !botRight) penalty += 0.14;
       } else if (digit === '4') {
-        if (!topLeft || !hasMid || !hasRight) penalty += 0.22;
-        if (hasTop && hasBot && hasLeft && hasRight) penalty += 0.16;
+        if (!hasLeft && !topLeft) penalty += 0.12;
+        if (!hasMid && !botRight) penalty += 0.12;
+        if (!hasRight && !botRight) penalty += 0.12;
+        if (hasTop && hasBot && hasLeft && hasRight && waistPts === 0) penalty += 0.18;
       } else if (digit === '5') {
-        if (!hasTop || !hasBot) penalty += 0.14;
-        if (!topLeft && !hasMid) penalty += 0.12;
-        if (!botRight && !hasBot) penalty += 0.12;
-        if (topRight && !topLeft && !hasMid) penalty += 0.12;
+        if (!hasTop || !hasBot) penalty += 0.12;
+        if (!topLeft && !hasMid) penalty += 0.1;
+        if (!botRight && !hasBot) penalty += 0.1;
       } else if (digit === '6') {
-        if (!hasMid || !hasBot || !hasLeft || !botLeft || !botRight) penalty += 0.22;
-        if (topRight && !botLeft) penalty += 0.18;
+        if (!hasLeft || !hasBot) penalty += 0.12;
+        if (!botLeft && !botRight) penalty += 0.12;
+        if (!hasMid && !hasBot) penalty += 0.1;
       } else if (digit === '7') {
-        if (!hasTop || !topRight) penalty += 0.24;
+        if (!hasTop || !topRight) penalty += 0.22;
         if (hasMid && hasLeft && botLeft) penalty += 0.2;
       } else if (digit === '8') {
-        if (!hasTop || !hasMid || !hasBot) penalty += 0.16;
-        if (!hasLeft || !hasRight) penalty += 0.14;
-        if (waistPts >= 1 && topLeft && topRight && botLeft && botRight) penalty -= 0.08;
+        const cornerCount = (topLeft ? 1 : 0) + (topRight ? 1 : 0) + (botLeft ? 1 : 0) + (botRight ? 1 : 0);
+        if (!hasTop || !hasMid || !hasBot || !hasLeft || !hasRight) penalty += 0.36;
+        if (cornerCount < 4) penalty += 0.3;
+        if (waistPts < 1) penalty += 0.22;
       } else if (digit === '9') {
-        if (!hasTop || !hasMid || !topLeft || !topRight || !hasRight) penalty += 0.22;
+        if (!hasTop || !hasMid || !topLeft || !topRight || !hasRight) penalty += 0.28;
         if (botLeft && !topRight) penalty += 0.18;
       }
 
-      if (penalty < bestPenalty) {
-        bestPenalty = penalty;
-        bestDigit = digit;
-      }
+      if (penalty < bestPenalty) { bestPenalty = penalty; bestDigit = digit; }
     }
 
-    setDetected(bestPenalty <= 0.54 ? bestDigit : null);
+    setDetected(bestPenalty <= 0.5 ? bestDigit : null);
   }
 
   wipeBtn?.addEventListener('click', (event) => {
